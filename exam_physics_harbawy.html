@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>اختبار الفيزياء — محمد رمضان الحرباوي</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Tajawal',sans-serif;direction:rtl;background:linear-gradient(135deg,#0a1628 0%,#1a2d4e 50%,#0d2040 100%);color:#e8f4f8;min-height:100vh;}
+.screen{display:none;padding:24px;min-height:100vh;flex-direction:column;align-items:center;justify-content:center;}
+.screen.active{display:flex;}
+.logo{font-size:52px;margin-bottom:8px;text-align:center;}
+.exam-title{font-size:26px;font-weight:900;color:#64b5f6;text-align:center;margin-bottom:4px;text-shadow:0 0 20px rgba(100,181,246,0.4);}
+.exam-subtitle{font-size:14px;color:#90a4ae;text-align:center;margin-bottom:32px;}
+.info-card{background:rgba(255,255,255,0.06);border:1px solid rgba(100,181,246,0.2);border-radius:16px;padding:24px;width:100%;max-width:480px;margin-bottom:20px;}
+.info-row{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,0.06);}
+.info-row:last-child{border-bottom:none;}
+.info-icon{font-size:22px;width:36px;text-align:center;}
+.info-text{font-size:14px;color:#b0bec5;}
+.info-val{font-weight:700;color:#e8f4f8;}
+.sessions-left{background:rgba(100,181,246,0.1);border:1px solid rgba(100,181,246,0.3);border-radius:12px;padding:12px 20px;font-size:14px;color:#64b5f6;text-align:center;margin-bottom:24px;width:100%;max-width:480px;}
+.btn-start{background:linear-gradient(135deg,#1565c0,#0d47a1);color:#fff;border:none;border-radius:14px;padding:16px 48px;font-size:18px;font-weight:700;font-family:'Tajawal',sans-serif;cursor:pointer;transition:all .25s;width:100%;max-width:480px;box-shadow:0 4px 20px rgba(21,101,192,0.4);}
+.btn-start:hover{transform:translateY(-2px);box-shadow:0 6px 28px rgba(21,101,192,0.6);}
+.btn-start:disabled{opacity:0.4;cursor:not-allowed;transform:none;}
+.badge-session{display:inline-block;background:rgba(100,181,246,0.15);border:1px solid rgba(100,181,246,0.3);color:#64b5f6;border-radius:20px;padding:4px 14px;font-size:12px;font-weight:700;margin-bottom:16px;}
+.exam-header{background:rgba(0,0,0,0.3);border-bottom:1px solid rgba(100,181,246,0.15);padding:14px 20px;display:flex;justify-content:space-between;align-items:center;width:100%;position:sticky;top:0;z-index:10;}
+.timer-box{display:flex;align-items:center;gap:8px;background:rgba(21,101,192,0.3);border:1px solid rgba(100,181,246,0.4);border-radius:10px;padding:8px 16px;}
+.timer-val{font-size:22px;font-weight:900;color:#64b5f6;font-variant-numeric:tabular-nums;letter-spacing:2px;}
+.timer-warn .timer-val{color:#ef9a9a;animation:pulse 1s infinite;}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:.5;}}
+.progress-info{font-size:13px;color:#90a4ae;}
+.score-live{font-size:13px;color:#a5d6a7;}
+.exam-body{padding:20px;width:100%;max-width:740px;margin:0 auto;}
+.q-card{background:rgba(255,255,255,0.05);border:1px solid rgba(100,181,246,0.12);border-radius:16px;padding:22px;margin-bottom:20px;transition:border-color .2s;}
+.q-card.answered{border-color:rgba(100,181,246,0.35);}
+.q-num{font-size:11px;color:#64b5f6;font-weight:700;text-transform:uppercase;margin-bottom:8px;letter-spacing:1px;}
+.q-text{font-size:16px;font-weight:500;color:#e8f4f8;margin-bottom:18px;line-height:1.7;}
+.choices{display:flex;flex-direction:column;gap:10px;}
+.choice{display:flex;align-items:center;gap:12px;padding:12px 16px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);border-radius:12px;cursor:pointer;transition:all .2s;font-size:15px;color:#cfd8dc;}
+.choice:hover{background:rgba(100,181,246,0.1);border-color:rgba(100,181,246,0.4);color:#e8f4f8;}
+.choice.selected{background:rgba(21,101,192,0.3);border-color:#64b5f6;color:#e8f4f8;}
+.choice-letter{width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,0.08);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;flex-shrink:0;}
+.choice.selected .choice-letter{background:#1565c0;color:#fff;}
+.tf-choices{display:flex;gap:12px;}
+.tf-btn{flex:1;padding:14px;border:1px solid rgba(255,255,255,0.15);border-radius:12px;background:rgba(255,255,255,0.04);color:#cfd8dc;font-size:16px;font-weight:700;font-family:'Tajawal',sans-serif;cursor:pointer;transition:all .2s;}
+.tf-btn:hover{background:rgba(100,181,246,0.1);border-color:#64b5f6;}
+.tf-btn.selected-t{background:rgba(27,94,32,0.4);border-color:#66bb6a;color:#a5d6a7;}
+.tf-btn.selected-f{background:rgba(183,28,28,0.4);border-color:#ef9a9a;color:#ef9a9a;}
+.fill-input{width:100%;padding:12px 16px;background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.15);border-radius:12px;color:#e8f4f8;font-size:15px;font-family:'Tajawal',sans-serif;outline:none;transition:border-color .2s;}
+.fill-input:focus{border-color:#64b5f6;}
+.fill-input::placeholder{color:#546e7a;}
+.submit-btn{background:linear-gradient(135deg,#1565c0,#0d47a1);color:#fff;border:none;border-radius:14px;padding:14px 40px;font-size:17px;font-weight:700;font-family:'Tajawal',sans-serif;cursor:pointer;margin:20px auto 40px;display:block;transition:all .25s;box-shadow:0 4px 20px rgba(21,101,192,0.4);}
+.submit-btn:hover{transform:translateY(-2px);}
+.result-card{background:rgba(255,255,255,0.06);border-radius:20px;padding:32px;max-width:520px;width:100%;text-align:center;margin-bottom:24px;}
+.result-score{font-size:64px;font-weight:900;background:linear-gradient(135deg,#64b5f6,#42a5f5);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.result-label{font-size:18px;color:#90a4ae;margin-bottom:20px;}
+.result-grade{font-size:28px;font-weight:700;margin-bottom:8px;}
+.result-stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-top:20px;}
+.stat-item{background:rgba(255,255,255,0.05);border-radius:12px;padding:14px;}
+.stat-val{font-size:22px;font-weight:700;color:#64b5f6;}
+.stat-lbl{font-size:12px;color:#78909c;margin-top:4px;}
+.answers-review{max-width:740px;width:100%;}
+.review-card{background:rgba(255,255,255,0.04);border-radius:14px;padding:18px;margin-bottom:14px;border-right:4px solid transparent;}
+.review-card.correct{border-color:#66bb6a;}
+.review-card.wrong{border-color:#ef5350;}
+.review-card.skipped{border-color:#ffa726;}
+.review-q{font-size:14px;color:#cfd8dc;margin-bottom:10px;}
+.review-ans{font-size:13px;padding:6px 12px;border-radius:8px;display:inline-block;margin-left:8px;}
+.review-ans.correct{background:rgba(27,94,32,0.3);color:#a5d6a7;}
+.review-ans.wrong{background:rgba(183,28,28,0.3);color:#ef9a9a;}
+.review-correct-ans{font-size:13px;color:#a5d6a7;margin-top:6px;}
+.owner-tag{font-size:11px;color:#546e7a;text-align:center;margin-top:8px;margin-bottom:20px;}
+</style>
+</head>
+<body>
+
+<!-- شاشة الدخول -->
+<div id="screen-intro" class="screen active">
+  <div class="logo">🔬</div>
+  <div class="exam-title">اختبار الفيزياء الشامل</div>
+  <div class="exam-subtitle">جميع الفصول — من الفصل الأول إلى الرابع عشر</div>
+  <div class="owner-tag">إعداد: محمد رمضان الحرباوي</div>
+  <div class="badge-session" id="session-badge">الجلسة 1 من 2</div>
+  <div class="info-card">
+    <div class="info-row"><div class="info-icon">👤</div><div class="info-text">مالك الاختبار: <span class="info-val">محمد رمضان الحرباوي</span></div></div>
+    <div class="info-row"><div class="info-icon">⏱️</div><div class="info-text">مدة الاختبار: <span class="info-val">90 دقيقة</span></div></div>
+    <div class="info-row"><div class="info-icon">📝</div><div class="info-text">عدد الأسئلة: <span class="info-val">40 سؤال</span></div></div>
+    <div class="info-row"><div class="info-icon">🔀</div><div class="info-text">ترتيب الأسئلة: <span class="info-val">عشوائي في كل جلسة</span></div></div>
+    <div class="info-row"><div class="info-icon">🔁</div><div class="info-text">عدد المحاولات: <span class="info-val">2 مرة فقط</span></div></div>
+    <div class="info-row"><div class="info-icon">🎯</div><div class="info-text">درجة النجاح: <span class="info-val">50% فأكثر</span></div></div>
+  </div>
+  <div class="sessions-left" id="sessions-info">✅ متاح لك دخول الاختبار مرتين</div>
+  <button class="btn-start" id="btn-enter" onclick="startExam()">ابدأ الاختبار ◀</button>
+</div>
+
+<!-- شاشة الاختبار -->
+<div id="screen-exam" class="screen" style="padding:0;align-items:stretch;justify-content:flex-start;">
+  <div class="exam-header">
+    <div>
+      <div style="font-size:13px;font-weight:700;color:#e8f4f8;">محمد رمضان الحرباوي</div>
+      <div class="progress-info" id="progress-text">السؤال 1 من 40</div>
+    </div>
+    <div class="timer-box" id="timer-box">
+      <span>⏱️</span>
+      <span class="timer-val" id="timer-display">90:00</span>
+    </div>
+    <div class="score-live" id="answered-count">تم الإجابة: 0</div>
+  </div>
+  <div class="exam-body" id="questions-container"></div>
+  <div style="max-width:740px;width:100%;margin:0 auto;">
+    <button class="submit-btn" onclick="confirmSubmit()">✅ تسليم الاختبار</button>
+  </div>
+</div>
+
+<!-- شاشة النتيجة -->
+<div id="screen-result" class="screen">
+  <div class="result-card">
+    <div style="font-size:13px;color:#90a4ae;margin-bottom:4px;">إعداد: محمد رمضان الحرباوي</div>
+    <div class="result-score" id="res-score">0%</div>
+    <div class="result-label">النتيجة النهائية</div>
+    <div class="result-grade" id="res-grade">—</div>
+    <div class="result-stats">
+      <div class="stat-item"><div class="stat-val" id="res-correct">0</div><div class="stat-lbl">إجابات صحيحة</div></div>
+      <div class="stat-item"><div class="stat-val" id="res-wrong" style="color:#ef9a9a;">0</div><div class="stat-lbl">إجابات خاطئة</div></div>
+      <div class="stat-item"><div class="stat-val" id="res-skip" style="color:#ffa726;">0</div><div class="stat-lbl">لم تُجب</div></div>
+    </div>
+  </div>
+  <div class="answers-review" id="review-container"></div>
+</div>
+
+<!-- شاشة الحظر -->
+<div id="screen-blocked" class="screen">
+  <div style="font-size:64px;margin-bottom:16px;text-align:center;">🚫</div>
+  <div style="font-size:22px;font-weight:700;color:#ef9a9a;margin-bottom:12px;text-align:center;">انتهت محاولاتك</div>
+  <div style="font-size:15px;color:#90a4ae;text-align:center;max-width:380px;line-height:1.8;">لقد استخدمت جميع المحاولات المتاحة (2 من 2).<br>لا يمكن دخول الاختبار مجدداً على هذا الجهاز.</div>
+</div>
+
+<script>
+const MAX_SESSIONS = 2;
+const DURATION = 90 * 60;
+const SK = "phx_sessions_hrbawy_v1";
+
+let sessions = parseInt(localStorage.getItem(SK) || "0");
+let timerInterval = null;
+let secondsLeft = DURATION;
+let questions = [];
+let userAnswers = {};
+
+const allQuestions = [
+  {t:"mc",q:"ما هي وحدة قياس الطول في النظام الدولي؟",ch:["المتر","الكيلومتر","الكيلوجرام","الأمبير"],ans:0},
+  {t:"mc",q:"الكثافة تُعرَّف بأنها:",ch:["كتلة الجسم ÷ حجمه","حجم الجسم ÷ كتلته","كتلة الجسم × حجمه","وزن الجسم ÷ مساحته"],ans:0},
+  {t:"tf",q:"المسافة كمية متجهة تحدد الاتجاه.",ans:"خطأ"},
+  {t:"mc",q:"السرعة المتوسطة تساوي:",ch:["المسافة الكلية ÷ الزمن الكلي","الإزاحة ÷ الزمن","التغير في السرعة ÷ الزمن","القوة ÷ الكتلة"],ans:0},
+  {t:"tf",q:"العجلة السالبة تعني أن الجسم يتسارع.",ans:"خطأ"},
+  {t:"mc",q:"قانون نيوتن الثاني يربط بين:",ch:["القوة والكتلة والعجلة","السرعة والزمن والمسافة","الطاقة والشغل","الزخم والكثافة"],ans:0},
+  {t:"tf",q:"قانون القصور الذاتي هو القانون الأول لنيوتن.",ans:"صح"},
+  {t:"mc",q:"انطلاق الصاروخ مثال على:",ch:["القانون الثالث لنيوتن","القانون الأول لنيوتن","قانون بقاء الطاقة","مبدأ أرخميدس"],ans:0},
+  {t:"mc",q:"وحدة الشغل هي:",ch:["الجول","الواط","النيوتن","الكيلوجرام"],ans:0},
+  {t:"tf",q:"الطاقة الحركية تتناسب طردياً مع مربع السرعة.",ans:"صح"},
+  {t:"mc",q:"طاقة الوضع تزداد بزيادة:",ch:["الارتفاع","السرعة","الكتلة فقط","درجة الحرارة"],ans:0},
+  {t:"mc",q:"قانون بقاء الطاقة يعني أن الطاقة:",ch:["تتحول من صورة لأخرى","تُستحدث من العدم","تفنى مع الزمن","تزداد دائماً"],ans:0},
+  {t:"fill",q:"الزخم = الكتلة × ______",ans:"السرعة"},
+  {t:"mc",q:"اكتشف قانون الجاذبية:",ch:["إسحاق نيوتن","أينشتاين","أرخميدس","جاليليو"],ans:0},
+  {t:"tf",q:"الكتلة كمية تتغير من مكان لآخر.",ans:"خطأ"},
+  {t:"mc",q:"وحدة قياس الوزن هي:",ch:["النيوتن","الكيلوجرام","الجول","الواط"],ans:0},
+  {t:"mc",q:"الضغط يزداد عندما:",ch:["تقل المساحة مع ثبات القوة","تزيد المساحة","تقل القوة","يزيد الحجم"],ans:0},
+  {t:"tf",q:"الجسم يطفو إذا كانت كثافته أكبر من كثافة السائل.",ans:"خطأ"},
+  {t:"mc",q:"قانون أرخميدس يقول إن الجسم المغمور:",ch:["يفقد وزناً يساوي وزن السائل المزاح","يكتسب وزناً إضافياً","يبقى وزنه ثابتاً","يفقد كتلته"],ans:0},
+  {t:"mc",q:"الحرارة تنتقل في المواد الصلبة بطريقة:",ch:["التوصيل","الحمل","الإشعاع","الانتشار"],ans:0},
+  {t:"tf",q:"حرارة الشمس تصل إلى الأرض عن طريق الحمل.",ans:"خطأ"},
+  {t:"mc",q:"الموجة هي اضطراب ينقل:",ch:["الطاقة","المادة","الكتلة","الشحنة"],ans:0},
+  {t:"fill",q:"سرعة الموجة = التردد × ______",ans:"الطول الموجي"},
+  {t:"mc",q:"الصوت موجة:",ch:["ميكانيكية طولية","كهرومغناطيسية","مستعرضة","ضوئية"],ans:0},
+  {t:"tf",q:"الصوت ينتقل في الفراغ.",ans:"خطأ"},
+  {t:"mc",q:"سرعة الضوء في الفراغ تقريباً:",ch:["300,000,000 م/ث","300,000 م/ث","3,000,000 م/ث","30,000,000 م/ث"],ans:0},
+  {t:"mc",q:"انعكاس الضوء يعني أن:",ch:["زاوية السقوط = زاوية الانعكاس","الضوء يغير وسطه","السرعة تتغير","الطول الموجي يتغير"],ans:0},
+  {t:"tf",q:"انكسار الضوء هو تغير اتجاهه عند انتقاله بين وسطين.",ans:"صح"},
+  {t:"mc",q:"الشحنات المتشابهة:",ch:["تتنافر","تتجاذب","لا تتفاعل","تتحد"],ans:0},
+  {t:"mc",q:"قانون أوم يربط بين:",ch:["الجهد والتيار والمقاومة","القوة والكتلة والعجلة","الشغل والطاقة","التردد والطول الموجي"],ans:0},
+  {t:"fill",q:"القدرة الكهربائية = الجهد × ______",ans:"التيار"},
+  {t:"mc",q:"المغناطيس له قطبان: شمالي و:",ch:["جنوبي","شرقي","سالب","موجب"],ans:0},
+  {t:"tf",q:"الأقطاب المغناطيسية المختلفة تتنافر.",ans:"خطأ"},
+  {t:"mc",q:"البروتون يحمل شحنة:",ch:["موجبة","سالبة","متعادلة","لا يحمل شحنة"],ans:0},
+  {t:"mc",q:"أشعة جاما هي:",ch:["أكبر أشعة نفاذاً","أقل نفاذاً","لا تخترق شيئاً","مثل أشعة ألفا"],ans:0},
+  {t:"tf",q:"الإلكترون يحمل شحنة موجبة.",ans:"خطأ"},
+  {t:"mc",q:"النشاط الإشعاعي ينبعث من:",ch:["نواة الذرة","الإلكترونات","الوسط المحيط","الضوء"],ans:0},
+  {t:"mc",q:"الكميات المشتقة هي كميات:",ch:["تُشتق من الكميات الأساسية","مستقلة بذاتها","لها وحدات أساسية فقط","لا يمكن قياسها"],ans:0},
+  {t:"fill",q:"الوزن = الكتلة × ______",ans:"عجلة الجاذبية"},
+  {t:"mc",q:"درجة الصوت (الحدة) ترتبط بـ:",ch:["التردد","الشدة","السعة","الطول الموجي"],ans:0},
+];
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function shuffleChoices(q) {
+  if (q.t !== "mc") return {...q};
+  const nq = {...q, ch: [...q.ch]};
+  const correct = nq.ch[nq.ans];
+  nq.ch = shuffle(nq.ch);
+  nq.ans = nq.ch.indexOf(correct);
+  return nq;
+}
+
+function updateUI() {
+  const left = MAX_SESSIONS - sessions;
+  document.getElementById("session-badge").textContent = "الجلسة " + (sessions + 1) + " من " + MAX_SESSIONS;
+  if (left > 0) {
+    document.getElementById("sessions-info").textContent = "✅ متاح لك دخول الاختبار " + left + (left === 1 ? " مرة إضافية" : " مرتين");
+  } else {
+    document.getElementById("sessions-info").textContent = "⚠️ هذه آخر محاولة لك";
+  }
+  const btn = document.getElementById("btn-enter");
+  if (sessions >= MAX_SESSIONS) {
+    btn.disabled = true;
+    btn.textContent = "🚫 انتهت محاولاتك";
+  }
+}
+
+function showScreen(id) {
+  document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+  document.getElementById("screen-" + id).classList.add("active");
+  window.scrollTo(0, 0);
+}
+
+function startExam() {
+  if (sessions >= MAX_SESSIONS) { showScreen("blocked"); return; }
+  sessions++;
+  localStorage.setItem(SK, sessions);
+  questions = shuffle([...allQuestions]).map(shuffleChoices);
+  userAnswers = {};
+  secondsLeft = DURATION;
+  renderQuestions();
+  showScreen("exam");
+  startTimer();
+}
+
+function renderQuestions() {
+  const container = document.getElementById("questions-container");
+  container.innerHTML = "";
+  const letters = ["أ", "ب", "ج", "د"];
+  questions.forEach((q, i) => {
+    const card = document.createElement("div");
+    card.className = "q-card";
+    card.id = "qcard-" + i;
+    let inner = `<div class="q-num">سؤال ${i + 1} من ${questions.length}</div><div class="q-text">${q.q}</div>`;
+    if (q.t === "mc") {
+      inner += `<div class="choices">`;
+      q.ch.forEach((c, ci) => {
+        inner += `<div class="choice" id="choice-${i}-${ci}" onclick="selectMC(${i},${ci})"><span class="choice-letter">${letters[ci]}</span>${c}</div>`;
+      });
+      inner += `</div>`;
+    } else if (q.t === "tf") {
+      inner += `<div class="tf-choices">
+        <button class="tf-btn" id="tf-${i}-t" onclick="selectTF(${i},'صح')">✅ صح</button>
+        <button class="tf-btn" id="tf-${i}-f" onclick="selectTF(${i},'خطأ')">❌ خطأ</button>
+      </div>`;
+    } else {
+      inner += `<input type="text" class="fill-input" id="fill-${i}" placeholder="اكتب إجابتك هنا..." oninput="selectFill(${i},this.value)" />`;
+    }
+    card.innerHTML = inner;
+    container.appendChild(card);
+  });
+  updateProgress();
+}
+
+function selectMC(qi, ci) {
+  userAnswers[qi] = ci;
+  document.querySelectorAll(`[id^="choice-${qi}-"]`).forEach(el => el.classList.remove("selected"));
+  document.getElementById(`choice-${qi}-${ci}`).classList.add("selected");
+  document.getElementById("qcard-" + qi).classList.add("answered");
+  updateProgress();
+}
+
+function selectTF(qi, val) {
+  userAnswers[qi] = val;
+  const t = document.getElementById(`tf-${qi}-t`);
+  const f = document.getElementById(`tf-${qi}-f`);
+  t.className = "tf-btn" + (val === "صح" ? " selected-t" : "");
+  f.className = "tf-btn" + (val === "خطأ" ? " selected-f" : "");
+  document.getElementById("qcard-" + qi).classList.add("answered");
+  updateProgress();
+}
+
+function selectFill(qi, val) {
+  userAnswers[qi] = val.trim();
+  if (val.trim()) document.getElementById("qcard-" + qi).classList.add("answered");
+  updateProgress();
+}
+
+function updateProgress() {
+  const ans = Object.keys(userAnswers).filter(k => userAnswers[k] !== undefined && userAnswers[k] !== "").length;
+  document.getElementById("answered-count").textContent = "تم الإجابة: " + ans + "/" + questions.length;
+  document.getElementById("progress-text").textContent = "الأسئلة المجابة: " + ans + " من " + questions.length;
+}
+
+function startTimer() {
+  clearInterval(timerInterval);
+  timerInterval = setInterval(() => {
+    secondsLeft--;
+    const m = Math.floor(secondsLeft / 60);
+    const s = secondsLeft % 60;
+    document.getElementById("timer-display").textContent = String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
+    if (secondsLeft <= 300) document.getElementById("timer-box").classList.add("timer-warn");
+    if (secondsLeft <= 0) { clearInterval(timerInterval); submitExam(); }
+  }, 1000);
+}
+
+function confirmSubmit() {
+  const ans = Object.keys(userAnswers).filter(k => userAnswers[k] !== undefined && userAnswers[k] !== "").length;
+  const unanswered = questions.length - ans;
+  if (unanswered > 0) {
+    const ok = confirm(`تنبيه: لديك ${unanswered} سؤال لم تُجب عليه بعد.\nهل تريد تسليم الاختبار الآن؟`);
+    if (!ok) return;
+  }
+  clearInterval(timerInterval);
+  submitExam();
+}
+
+function submitExam() {
+  clearInterval(timerInterval);
+  let correct = 0, wrong = 0, skipped = 0;
+  const review = [];
+  questions.forEach((q, i) => {
+    const ua = userAnswers[i];
+    let isCorrect = false, userAnsText = "لم تُجب", correctAnsText = "";
+    const hasAnswer = ua !== undefined && ua !== "";
+    if (q.t === "mc") {
+      correctAnsText = q.ch[q.ans];
+      if (hasAnswer) { userAnsText = q.ch[ua]; isCorrect = ua === q.ans; }
+      else skipped++;
+    } else if (q.t === "tf") {
+      correctAnsText = q.ans;
+      if (hasAnswer) { userAnsText = ua; isCorrect = ua === q.ans; }
+      else skipped++;
+    } else {
+      correctAnsText = q.ans;
+      if (hasAnswer) { userAnsText = ua; isCorrect = ua.trim() === q.ans.trim(); }
+      else skipped++;
+    }
+    if (hasAnswer) { if (isCorrect) correct++; else wrong++; }
+    review.push({ q: q.q, userAns: userAnsText, correctAns: correctAnsText, isCorrect, skipped: !hasAnswer });
+  });
+  const pct = Math.round((correct / questions.length) * 100);
+  document.getElementById("res-score").textContent = pct + "%";
+  document.getElementById("res-correct").textContent = correct;
+  document.getElementById("res-wrong").textContent = wrong;
+  document.getElementById("res-skip").textContent = skipped;
+  let grade = "", gradeColor = "";
+  if (pct >= 90) { grade = "ممتاز 🌟"; gradeColor = "#a5d6a7"; }
+  else if (pct >= 75) { grade = "جيد جداً ✨"; gradeColor = "#64b5f6"; }
+  else if (pct >= 60) { grade = "جيد 👍"; gradeColor = "#ffe082"; }
+  else if (pct >= 50) { grade = "مقبول"; gradeColor = "#ffa726"; }
+  else { grade = "راسب — يجب المراجعة"; gradeColor = "#ef9a9a"; }
+  const gradeEl = document.getElementById("res-grade");
+  gradeEl.textContent = grade;
+  gradeEl.style.color = gradeColor;
+  const rc = document.getElementById("review-container");
+  rc.innerHTML = `<div style="font-size:18px;font-weight:700;color:#64b5f6;margin:24px 0 16px;text-align:center;">مراجعة تفصيلية للإجابات</div>`;
+  review.forEach((r, i) => {
+    const cls = r.skipped ? "skipped" : r.isCorrect ? "correct" : "wrong";
+    const icon = r.skipped ? "🟡" : r.isCorrect ? "✅" : "❌";
+    rc.innerHTML += `<div class="review-card ${cls}">
+      <div class="q-num">سؤال ${i + 1}</div>
+      <div class="review-q">${icon} ${r.q}</div>
+      <span class="review-ans ${r.isCorrect ? 'correct' : 'wrong'}">إجابتك: ${r.userAns}</span>
+      ${(!r.isCorrect || r.skipped) ? `<div class="review-correct-ans">✔ الإجابة الصحيحة: ${r.correctAns}</div>` : ""}
+    </div>`;
+  });
+  const sessLeft = MAX_SESSIONS - sessions;
+  if (sessLeft > 0) {
+    rc.innerHTML += `<div style="text-align:center;margin:32px 0 20px;">
+      <button class="btn-start" style="max-width:300px" onclick="goHome()">🏠 العودة للصفحة الرئيسية</button>
+    </div>`;
+  } else {
+    rc.innerHTML += `<div style="text-align:center;margin:32px 0 20px;font-size:14px;color:#546e7a;">لقد استنفدت جميع محاولاتك.</div>`;
+  }
+  showScreen("result");
+}
+
+function goHome() { showScreen("intro"); updateUI(); }
+
+// تهيئة عند التحميل
+updateUI();
+if (sessions >= MAX_SESSIONS) { showScreen("blocked"); }
+</script>
+</body>
+</html>
